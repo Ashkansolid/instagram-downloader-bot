@@ -651,7 +651,7 @@ async def process(bot: Bot, status: Message, chat_id: int, url: str, mode: str, 
                     await status.edit_text(f"{E_UL} در حال ارسال...")
                 except Exception:
                     pass
-                safe_name = re.sub(r'[\\/:*?"<>|]+', "_", meta["title"])[:48] or "media"
+                safe_name = re.sub(r'[\x00-\x1f\\/:*?"<>|\r\n]+', "_", meta["title"]).strip(" ._")[:48] or "media"
                 if not meta.get("need_ffmpeg_mp3") and not meta.get("audio_url"):
                     try:
                         if meta["kind"] == "audio":
