@@ -447,10 +447,20 @@ async def gfw_fetch_meta(url: str, mode: str = "v", quality: str = "480") -> dic
         title = (caption[:60] if caption else None) or artist or "Instagram"
         assets = d.get("assets") if isinstance(d.get("assets"), dict) else {}
         videos = assets.get("videos") if isinstance(assets.get("videos"), list) else []
+        kind = "audio" if mode == "a" else "video"
         if videos:
             h = int(quality) if quality in ("1080", "720", "480", "360") else 480
             pick = gfw_pick_media(videos, h)
             dl_url = pick["url"] if pick else None
+        if not dl_url:
+            imgs = (assets.get("images") if isinstance(assets.get("images"), list) else None) or (
+                assets.get("thumbnails") if isinstance(assets.get("thumbnails"), list) else []
+            )
+            if imgs:
+                first_img = imgs[0]
+                dl_url = first_img.get("url") if isinstance(first_img, dict) else (first_img if isinstance(first_img, str) else None)
+                if dl_url and mode != "a":
+                    kind = "photo"
         if not dl_url:
             dl_url = d.get("download_url") or d.get("video_url") or d.get("url")
         if not dl_url:
@@ -464,7 +474,7 @@ async def gfw_fetch_meta(url: str, mode: str = "v", quality: str = "480") -> dic
     if not dl_url:
         raise RuntimeError(f"GFw Instagram error: {res}")
     return {
-        "kind": "audio" if mode == "a" else "video",
+        "kind": kind,
         "url": dl_url,
         "title": title,
         "artist": artist,
@@ -595,6 +605,14 @@ async def process(bot: Bot, status: Message, chat_id: int, url: str, mode: str, 
                     performer=cached["performer"][:64] if cached.get("performer") else None,
                     reply_to_message_id=reply_to_message_id,
                 )
+            elif cached["kind"] == "photo":
+                cap = (cached.get("caption") or "")[:1000] or None
+                await bot.send_photo(
+                    chat_id, cached["file_id"],
+                    caption=cap,
+                    parse_mode=None,
+                    reply_to_message_id=reply_to_message_id,
+                )
             else:
                 cap = (cached.get("caption") or "")[:1000] or None
                 await bot.send_video(
@@ -645,6 +663,17 @@ async def process(bot: Bot, status: Message, chat_id: int, url: str, mode: str, 
                             )
                             if sent.audio:
                                 await cache_set(ckey, "audio", sent.audio.file_id, meta["title"][:64], meta["artist"][:64] if meta["artist"] else None)
+                        elif meta["kind"] == "photo":
+                            cap = (meta.get("caption") or "")[:1000] or None
+                            sent = await bot.send_photo(
+                                chat_id,
+                                URLInputFile(meta["url"], filename=f"{safe_name}.jpg"),
+                                caption=cap,
+                                parse_mode=None,
+                                reply_to_message_id=reply_to_message_id,
+                            )
+                            if sent.photo:
+                                await cache_set(ckey, "photo", sent.photo[-1].file_id, meta["title"][:64], caption=cap)
                         else:
                             cap = (meta.get("caption") or "")[:1000] or None
                             sent = await bot.send_video(
