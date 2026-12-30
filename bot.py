@@ -52,7 +52,7 @@ WEBAPP_URL = os.environ.get("WEBAPP_URL", "").rstrip("/")
 PORT = int(os.environ.get("PORT", "8080"))
 BOT_API_URL = os.environ.get("BOT_API_URL", "").rstrip("/")
 BGUTIL_URL = os.environ.get("BGUTIL_URL", "").rstrip("/")
-GFW_API_BASE = os.environ.get("GFW_API_BASE", "https://api.gfwdev.ir").rstrip("/")
+GFW_API_BASE = os.environ.get("GFW_API_BASE", "").rstrip("/")
 GFW_IG_KEY = os.environ.get("GFW_IG_KEY", "")
 MAX_CONCURRENT = max(1, int(os.environ.get("MAX_CONCURRENT", "15")))
 HTTP_CLIENT: aiohttp.ClientSession | None = None
@@ -408,7 +408,7 @@ def gfw_pick_media(items: list[dict], target_h: int) -> dict | None:
 
 
 async def gfw_fetch_meta(url: str, mode: str = "v", quality: str = "480") -> dict | None:
-    """Fetch Instagram video metadata & direct URL via api.gfwdev.ir using Keep-Alive."""
+    """Fetch Instagram video metadata & direct URL via your-api-domain using Keep-Alive."""
     if not GFW_IG_KEY:
         return None
     if "/share/" in url.lower():
