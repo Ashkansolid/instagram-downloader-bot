@@ -427,6 +427,21 @@ async def gfw_fetch_meta(url: str, mode: str = "v", quality: str = "480") -> dic
     if isinstance(d, dict):
         media_obj = d.get("media") if isinstance(d.get("media"), dict) else {}
         caption = (media_obj.get("description") or d.get("caption") or d.get("title") or "").strip() or None
+        stats = d.get("statistics") if isinstance(d.get("statistics"), dict) else {}
+        stat_parts = []
+        if stats.get("likes"):
+            stat_parts.append(f"❤️ {int(stats['likes']):,}")
+        if stats.get("views"):
+            stat_parts.append(f"👁 {int(stats['views']):,}")
+        if stats.get("duration_seconds"):
+            dm, ds = divmod(int(stats["duration_seconds"]), 60)
+            stat_parts.append(f"⏱ {dm:02d}:{ds:02d}")
+        if stats.get("published_at"):
+            pub = str(stats["published_at"])[:10]
+            stat_parts.append(f"📅 {pub}")
+        if stat_parts:
+            stats_line = " | ".join(stat_parts)
+            caption = f"{caption}\n\n{stats_line}" if caption else stats_line
         creator = d.get("creator") if isinstance(d.get("creator"), dict) else {}
         artist = (creator.get("username") or "").strip() or None
         title = (caption[:60] if caption else None) or artist or "Instagram"
