@@ -647,7 +647,10 @@ async def process(bot: Bot, status: Message, chat_id: int, url: str, mode: str, 
                         f"❌ حجم فایل بیشتر از {MAX_SEND_STR} است."
                     )
                     return
-                await status.edit_text(f"{E_UL} در حال ارسال...")
+                try:
+                    await status.edit_text(f"{E_UL} در حال ارسال...")
+                except Exception:
+                    pass
                 safe_name = re.sub(r'[\\/:*?"<>|]+', "_", meta["title"])[:48] or "media"
                 if not meta.get("need_ffmpeg_mp3") and not meta.get("audio_url"):
                     try:
@@ -749,7 +752,10 @@ async def process(bot: Bot, status: Message, chat_id: int, url: str, mode: str, 
                     f"❌ حجم فایل MP3 بیشتر از {MAX_SEND_STR} است. کیفیت <b>128k</b> را امتحان کنید."
                 )
             return
-        await status.edit_text(f"{E_UL} در حال ارسال...")
+        try:
+            await status.edit_text(f"{E_UL} در حال ارسال...")
+        except Exception:
+            pass
         f = FSInputFile(path)
         if mode in ("a", "s", "c"):
             sent = await bot.send_audio(
